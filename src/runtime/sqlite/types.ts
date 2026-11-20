@@ -37,7 +37,20 @@ export interface RuntimeSqliteMigrationApi {
   query(sql: string, params?: readonly unknown[]): Promise<RuntimeSqliteQueryResult<unknown>>;
 }
 
+export interface StoreSqliteStatement {
+  all<T=Record<string, unknown>>(...params: unknown[]): T[];
+  get<T=Record<string, unknown>>(...params: unknown[]): T | undefined;
+  run(...params: unknown[]): unknown;
+}
+
+export interface StoreSqliteClient {
+  close(): void;
+  exec(sql: string): unknown;
+  prepare(sql: string): StoreSqliteStatement;
+}
+
 export interface StoreRuntimeSqlite {
+  client(): Promise<StoreSqliteClient>;
   query<T=Record<string, unknown>>(
     sql: string,
     params?: readonly unknown[],

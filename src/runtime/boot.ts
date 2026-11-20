@@ -25,18 +25,35 @@ import type {
 } from "./types.js";
 import type { StoreContext, StoreRecord } from "#y31thwq3bdf0";
 
+const DEFAULT_FOLLOW_UP_TIMEOUT_MS = 120_000;
+
 function createBootRunner(store: Pick<Store, "entity">, options: StoreRuntimeBootOptions = {}) {
   return async(): Promise<RuntimeBootResult> => {
     const result = emptyResult();
     for (const fix of options.fixes || []) {
       await runFix(store, fix, options, result);
     }
-    await runFollowUps(options, result);
     result.followUpCount = result.queuedFollowUps.length;
-    result.followUpsRunCount = result.followUps.filter((outcome) => !outcome.skipped).length;
-    await options.onResult?.(result);
+    result.followUpsSettled = settleFollowUps(options, result);
+    if (options.awaitFollowUps) await result.followUpsSettled;
+    else result.followUpsSettled.catch (() => undefined);
     return result;
   };
+}
+
+async function settleFollowUps(options: StoreRuntimeBootOptions, result: RuntimeBootResult): Promise<RuntimeBootResult> {
+  await runFollowUps(options, result);
+  result.followUpsRunCount = result.followUps.filter((outcome) => !outcome.skipped).length;
+  await options.onResult?.(result);
+  return result;
+}
+
+function withFollowUpTimeout<T>(work: Promise<T>, timeoutMs: number, call: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>|undefined;
+  const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`Boot follow-up "${call}" timed out after ${timeoutMs} ms.`)), timeoutMs);
+  });
+  return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
 }
 
 async function runFix(
@@ -204,14 +221,14 @@ async function runFollowUps(options: StoreRuntimeBootOptions, result: RuntimeBoo
         }));
         continue;
       }
-      const outcome = await handler({
-          call: queued.call,
-          config: queued.config,
-          entity: queued.entity,
-          record: queued.record || {
-            id: queued.recordId,
-          },
-      });
+      const outcome = await withFollowUpTimeout(Promise.resolve(handler({
+              call: queued.call,
+              config: queued.config,
+              entity: queued.entity,
+              record: queued.record || {
+                id: queued.recordId,
+              },
+        })), options.followUpTimeoutMs ?? DEFAULT_FOLLOW_UP_TIMEOUT_MS, queued.call);
       result.followUps.push(normalizeFollowUpOutcome(outcome, queued));
     } catch (error) {
       result.followUps.push(bootFollowUpFailed(queued.call, queued.entity, error, queued.recordId));
@@ -318,6 +335,7 @@ function emptyResult(): RuntimeBootResult {
     followUpCount: 0,
     followUps: [],
     followUpsRunCount: 0,
+    followUpsSettled: Promise.resolve(null as unknown as RuntimeBootResult),
     queuedFollowUps: [] as RuntimeQueuedFollowUp[],
     skipped: [],
   };

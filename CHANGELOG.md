@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.0.0
+
+- **Breaking:** the store owns every database connection. `runtime.postgres` is gone; `runtime.sql` replaces it with `query`, `many`, `one`, `exec`, `with({ int8, numeric })`, `transaction`, `migrate`, `admin`, `attach`, `server`, `resetDatabase`, `client` and `close`. `sql.listen(channel, onMessage)` runs Postgres `LISTEN` on a store connection and reconnects after errors. `sql.migrate({ legacyTable })` takes over an app's earlier tracking table: steps it lists are recorded without running, and the table is dropped. `isStoreDatabaseConfigured()` tells tooling whether a database is configured without reading or claiming it. `runtime.sqlite.client()` opens the configured SQLite file as a synchronous `exec`/`prepare` handle for packages such as `@trebired/tasks`, so an app passes the store a path instead of opening `bun:sqlite` itself. `sql.query` refuses DDL, transaction control, inline literals, comments and multiple statements with `SqlPolicyError`, and throws instead of returning an envelope. DDL runs through `sql.migrate` (versioned in `store_migrations`, under an advisory lock) or `sql.admin`.
+- **Breaking:** `createStoreApplicationRuntime` claims the database settings (`DATABASE_URL`, `PG*`, `PGPOOL_*`, `PG_STATEMENT_TIMEOUT_MS`, `DB_SLOW_MS`, `STORE_LOG_OPS`, `STORE_LOG_SQL`) through `@trebired/env` 0.2.5 and reads them itself. Passing them in `env` throws `store-env-passed`, and any other read of them throws `EnvKeyClaimedError`. Without `DATABASE_URL`, the URL is built from `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD` and `PGDATABASE`.
+- **Breaking:** `runtime.onBoot()` resolves once the boot fixes are done. Follow-ups such as auto-starting processes run after that in the background, so a follow-up waiting for an agent no longer holds up the app's startup. `result.followUpsSettled` resolves when they have all finished, and `onResult` fires at that point. `boot.awaitFollowUps: true` restores waiting. Each follow-up gets `boot.followUpTimeoutMs` (120 s by default); one that runs longer is recorded as failed and the next one starts.
+- Added `verify:sql`, which runs the SQL surface against `TEST_DATABASE_URL`.
+- Boot fixes no longer count a field set to `undefined` as a change. Such a field is dropped when the record is saved, so a rewrite that returned one rewrote the same records on every boot.
+- Added `verify:boot`, which checks that boot does not wait for follow-ups and that a stuck follow-up times out.
+- Added `cacheDependsOn` to entity definitions. A write to a listed entity also clears this entity's cached reads, so an enriched mode that embeds another entity's data (such as a publication's current deployment) no longer serves it stale until the entity itself is written. `verify:cache` covers it.
+
 ## 3.2.4
 
 - Raised the dependency ranges to the current releases: `@trebired/logger-adapter` to `^0.8.2`, `@trebired/result` to `^1.4.1`, `@trebired/utils` to `^0.9.7`.

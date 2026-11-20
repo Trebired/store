@@ -65,6 +65,7 @@ export interface EntityDefinition<TRecord extends StoreRecord=StoreRecord> {
   storage: string;
   context?: readonly string[];
   aliases?: readonly string[];
+  cacheDependsOn?: readonly string[];
   modes?: Record<string, EntityModeDefinition<TRecord>>;
   privateFields?: Record<string, string|readonly string[]|true>;
   metadata?: EntityMetadata;

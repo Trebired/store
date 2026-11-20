@@ -1,0 +1,225 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "#03c0aipgeoge": [
+        "../../../src/storage/sqlite/json.ts"
+      ],
+      "#04o9io87l8o7": [
+        "../../../scripts/verify/cache.mjs"
+      ],
+      "#1e65qk7we0f3": [
+        "../../../src/enricher/builder.ts"
+      ],
+      "#1ydkb3w4kzcc": [
+        "../../../src/runtime/write-limiter.ts"
+      ],
+      "#26sbayj7iec8": [
+        "../../../src/runtime/database/session.ts"
+      ],
+      "#28mgtk295s8l": [
+        "../../../examples/postgres.ts"
+      ],
+      "#2e4ym8ivhzxf": [
+        "../../../examples/basic.ts"
+      ],
+      "#3k3domto9hh7": [
+        "../../../src/runtime/sqlite/types.ts"
+      ],
+      "#3luokjg0juk3": [
+        "../../../src/runtime/application/postgres.ts"
+      ],
+      "#3rm4j57116nj": [
+        "../../../scripts/prepare-dist.mjs"
+      ],
+      "#3ug859kbex8c": [
+        "../../../src/logging.ts"
+      ],
+      "#3vp1xejwysbn": [
+        "../../../src/package-metadata.ts"
+      ],
+      "#44o0z05ifdgn": [
+        "../../../src/core/result.ts"
+      ],
+      "#4ehy9amylf43": [
+        "../../../src/runtime/hook-reads.ts"
+      ],
+      "#4f4sym6qlwt3": [
+        "../../../src/records/views.ts"
+      ],
+      "#4nsu3vd4krye": [
+        "../../../src/runtime/application/boot.ts"
+      ],
+      "#4y92vjzabg7x": [
+        "../../../src/entity/dependents.ts"
+      ],
+      "#5byg3zbo0q76": [
+        "../../../scripts/verify-pack.mjs"
+      ],
+      "#613yyghfyv0a": [
+        "../../../src/core/enriched.ts"
+      ],
+      "#63uidh5cqxke": [
+        "../../../src/runtime/boot.ts"
+      ],
+      "#6e2qbc9tzw83": [
+        "../../../scripts/verify/boot.mjs"
+      ],
+      "#6xfda0jfr7wc": [
+        "../../../src/runtime/store.ts"
+      ],
+      "#7dtdkw0mjppr": [
+        "../../../src/runtime/database/policy.ts"
+      ],
+      "#8cbzjjgc892p": [
+        "../../../src/runtime/registry.ts"
+      ],
+      "#8mcarl7s80q6": [
+        "../../../src/runtime/database/index.ts"
+      ],
+      "#8pewakkhamie": [
+        "../../../src/entity/registry.ts"
+      ],
+      "#9193g93dz8pe": [
+        "../../../src/storage/json.ts"
+      ],
+      "#95umyt6q5c75": [
+        "../../../src/runtime/boot/outcomes.ts"
+      ],
+      "#a5xqu1rq2q04": [
+        "../../../src/runtime/provider-subentity.ts"
+      ],
+      "#aayjwnodxnar": [
+        "../../../src/runtime/boot/followups.ts"
+      ],
+      "#b4e4gjc7njzb": [
+        "../../../src/core/read.ts"
+      ],
+      "#b9rnmvf9p9z3": [
+        "../../../src/storage/postgres/jsonb.ts"
+      ],
+      "#bhaakxl2qkxy": [
+        "../../../src/runtime/sqlite.ts"
+      ],
+      "#biwsj4uzsbfx": [
+        "../../../src/runtime/database/listen.ts"
+      ],
+      "#bo18xc6n4smu": [
+        "../../../src/subentity/read.ts"
+      ],
+      "#bt4xhvf2n19p": [
+        "../../../src/storage/sqlite/table.ts"
+      ],
+      "#btibf8etlg12": [
+        "../../../examples/sqlite.ts"
+      ],
+      "#by12tg0dnbxs": [
+        "../../../src/runtime/boot/helpers.ts"
+      ],
+      "#cdi7a3okofgy": [
+        "../../../src/runtime/application/types.ts"
+      ],
+      "#dkfdjlcbdflr": [
+        "../../../src/runtime/database/connections.ts"
+      ],
+      "#e8y9xw698czt": [
+        "../../../src/runtime/database/types.ts"
+      ],
+      "#g06v32kod8xy": [
+        "../../../src/core/store.ts"
+      ],
+      "#g8u7bg42czn8": [
+        "../../../src/request/context.ts"
+      ],
+      "#g9gs9g91ma7y": [
+        "../../../src/runtime/sql.ts"
+      ],
+      "#gpaizcbh8900": [
+        "../../../src/core/runtime.ts"
+      ],
+      "#hda74c6azodb": [
+        "../../../scripts/verify/sql.mjs"
+      ],
+      "#jk4ufstswpvh": [
+        "../../../src/repair/orphans.ts"
+      ],
+      "#k6jeu3jyjwht": [
+        "../../../src/runtime/postgres.ts"
+      ],
+      "#k8n9w5v1p2q0": [
+        "../../../src/index.ts"
+      ],
+      "#l2u6xfqhgcmr": [
+        "../../logger/config.ts"
+      ],
+      "#l51pnb6j0sxx": [
+        "../../../src/core/write.ts"
+      ],
+      "#lcolgs63toxx": [
+        "../../../src/runtime/cache.ts"
+      ],
+      "#ldxfqfyoxno1": [
+        "../../../src/runtime/application/records.ts"
+      ],
+      "#mq84z0z7glm9": [
+        "../../../src/storage/memory.ts"
+      ],
+      "#ocesoir2yr3f": [
+        "../../../src/runtime/application.ts"
+      ],
+      "#oz5habwl5021": [
+        "../../../src/cache/cache.ts"
+      ],
+      "#pq1c0xwc48qu": [
+        "../../../src/runtime/types.ts"
+      ],
+      "#pxavar91qrj2": [
+        "../../../src/runtime/boot/rewriter.ts"
+      ],
+      "#qcbwdtdi8gun": [
+        "../../../src/runtime/postgres-safety.ts"
+      ],
+      "#qiuakyt0iioz": [
+        "../../../examples/runtime.ts"
+      ],
+      "#qmu6u0jug6cv": [
+        "../../../src/storage/sqlite/types.ts"
+      ],
+      "#r05cko7a02f8": [
+        "../../../src/core/private.ts"
+      ],
+      "#sakrr39chxqu": [
+        "../../../src/runtime/boot/types.ts"
+      ],
+      "#u0w09xmglhng": [
+        "../../../src/runtime/memo.ts"
+      ],
+      "#wrnkg2kot9b5": [
+        "../../../src/runtime/boot/read.ts"
+      ],
+      "#wwir6gmfebbh": [
+        "../../../src/runtime/hydration.ts"
+      ],
+      "#xwy7fgl52hsw": [
+        "../../../src/core/validation.ts"
+      ],
+      "#y17mn9lucufq": [
+        "../../../scripts/build/generated/tsconfig.mjs"
+      ],
+      "#y31thwq3bdf0": [
+        "../../../src/types.ts"
+      ],
+      "#yfg488ybfy5n": [
+        "../../../src/shared/value.ts"
+      ],
+      "#ysa2fa9ogkbm": [
+        "../../../src/runtime/database/migrate.ts"
+      ],
+      "#zeealawo10hg": [
+        "../../../src/storage/postgres/validation.ts"
+      ],
+      "#zknuzj01nzwy": [
+        "../../../src/runtime/application/memo.ts"
+      ]
+    }
+  }
+}

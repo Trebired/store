@@ -10,6 +10,8 @@ import type {
   RuntimeSqliteQueryOptions,
   RuntimeSqliteQueryResult,
   StoreRuntimeSqlite,
+  StoreSqliteClient,
+  StoreSqliteStatement,
   StoreRuntimeSqliteOptions,
 } from "./sqlite/types.js";
 import {
@@ -43,8 +45,24 @@ function createRuntimeSqlite(
         initPromise = initPromise || initSqlite(client, entities, config, logger);
         return initPromise;
       },
+      client: () => openSqliteClient(config),
       query: (sql, params = [], queryOptions) => runQuery(client, sql, params, queryOptions, config, logger),
     },
+  };
+}
+
+async function openSqliteClient(options: StoreRuntimeSqliteOptions): Promise<StoreSqliteClient> {
+  const given = options.database as unknown as Partial<StoreSqliteClient>|undefined;
+  if (given && typeof given.prepare === "function" && typeof given.exec === "function") {
+    return { close: () => undefined, exec: (sql) => given.exec!(sql), prepare: (sql) => given.prepare!(sql) };
+  }
+  if (!options.path) throw new Error("store-sqlite-client-unavailable: the SQLite runtime needs a path or a synchronous database.");
+  const mod = await import("bun:sqlite");
+  const database = new mod.Database(options.path);
+  return {
+    close: () => database.close(),
+    exec: (sql) => database.exec(sql),
+    prepare: (sql) => database.prepare(sql) as unknown as StoreSqliteStatement,
   };
 }
 

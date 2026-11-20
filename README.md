@@ -398,6 +398,22 @@ Writes and removes clear request loaders and invalidate the affected entity cach
 store.cache.invalidateEntity("documents");
 ```
 
+A mode that enriches records with data from another entity caches that data too. Name the other entity in `cacheDependsOn`, and a write to it also clears this entity's cached reads:
+
+```ts
+const entities = defineEntityRegistry({
+  deployments: { table: "deployments", storage: "postgres" },
+  publications: {
+    table: "publications",
+    storage: "postgres",
+    cacheDependsOn: ["deployments"],
+    modes: { view: { enrich: "publications.deployment" } },
+  },
+});
+```
+
+Dependencies chain: an entity that depends on `publications` is cleared by a deployment write too. An unknown name throws when the store is created.
+
 ### Repair Helpers
 
 The generic repair API cleans up relationships between record views without host-side SQL:
@@ -500,6 +516,32 @@ Generic error codes include:
 - `store-storage-error`
 
 The core package does not include frontend-specific, route-specific, or exception-format adapters.
+
+### SQL
+
+`runtime.sql` runs SQL that the record API cannot express: joins, full-text search, aggregates, ordered positions. The store owns the connection; the app never holds a driver, a pool or the database URL.
+
+| Call | Use |
+| --- | --- |
+| `sql.query(text, params, { label })` | One `select`, `with`, `insert`, `update` or `delete`. Placeholders only: no inline string literals, comments or second statement. DDL and transaction control are refused with `SqlPolicyError`. Returns `{ rows, rowCount }` and throws on failure. |
+| `sql.many`, `sql.one`, `sql.exec` | The rows, the first row or `null`, the affected row count. |
+| `sqlite.client()` | A synchronous `exec`/`prepare`/`close` handle on the SQLite file given as `sqlite.path`, for packages that take a SQLite database, such as `@trebired/tasks`. |
+| `sql.close()` | Ends the connection pool, for a process that is shutting down or a test that is done. |
+| `sql.with({ int8: "number", numeric: "number" })` | The same API with bigint and numeric columns parsed as numbers. Either key alone works. |
+| `sql.transaction(async (tx) => ...)` | One connection; commits when the callback resolves, rolls back when it throws. |
+| `sql.migrate({ id, steps: [{ id, up }], legacyTable? })` | Versioned DDL. Applied steps are recorded in `store_migrations` and skipped on the next run; runs under an advisory lock, each step in its own transaction. Returns the step keys it applied. `legacyTable` names the app's previous tracking table: steps whose id it lists are recorded without running, and the table is dropped. |
+| `sql.listen(channel, onMessage, { onError, reconnectMs })` | Postgres `LISTEN` on a store connection. Calls `onMessage(payload)` for each `pg_notify` on the channel, reconnects after an error, and returns a function that stops listening. Notify with `sql.one("select pg_notify($1, $2)", [channel, payload])`. |
+| `sql.admin(async (session) => ..., { database })` | A privileged session that may run DDL and literals: roles, grants, `create database`. `database: "maintenance"` connects to the server's `postgres` database. |
+| `sql.attach({ database, user, password }, work)` | A session on another database on the same server, built from the store's host and port. |
+| `sql.server()` | `{ host, port, database, user, ssl }` without the password. |
+| `sql.resetDatabase()` | Ends the store's pool, then drops and recreates its database. The runtime is unusable afterwards. |
+| `sql.client()` | A `{ query, connect }` client for Trebired packages that take a pg-shaped client, such as `@trebired/tasks`. Every query still runs through the store. |
+
+### Database Ownership
+
+`createStoreApplicationRuntime` claims `DATABASE_URL`, `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE`, `PGPOOL_*`, `PG_STATEMENT_TIMEOUT_MS`, `DB_SLOW_MS`, `STORE_LOG_OPS` and `STORE_LOG_SQL` through `@trebired/env`: it reads them from the configured env file and the process env, removes them from `process.env`, and every later read by anyone else throws `EnvKeyClaimedError`. Passing any of them in the `env` option throws `store-env-passed`.
+
+Tooling that prepares an environment, such as a dev launcher that starts a local Postgres when none is configured, asks `isStoreDatabaseConfigured()` instead of reading `DATABASE_URL`. It never claims anything and never returns the value. `createStoreRuntime` with `postgres.databaseUrl` opens a store on a given server without claiming the env keys, for that tooling's own setup work.
 
 ## Runtime
 
@@ -853,6 +895,8 @@ const boot = {
 };
 ```
 
+`runtime.onBoot()` resolves once the fixes are done, and follow-ups run after that in the background, so a follow-up that waits for an agent never holds up startup. `result.followUpsSettled` resolves when every follow-up has finished, and `onResult` fires then. Set `boot.awaitFollowUps: true` to make `onBoot()` wait for them. Each follow-up may run for `boot.followUpTimeoutMs` (120000 by default); after that it is recorded as failed and the next one starts. Pass the dispatcher a `logger` so a readiness guard logs while it waits.
+
 The dispatcher owns call lookup, unknown-call skipped outcomes, exception handling, optional boolean policy checks, readiness polling, generic log metadata, and structured success/failure/skipped envelopes. `followUpCount` is the number of queued follow-ups; `followUpsRunCount` is the number of non-skipped outcomes.
 
 Boot rewrite builders remove repeated normalization boilerplate:
@@ -1009,6 +1053,8 @@ Sub-entity reads:
 ## What It Does Not Do
 
 This package does not:
+
+- give the application a driver, a pool or the database URL
 
 - own domain schema or product entities
 - hide storage-engine policy from the host

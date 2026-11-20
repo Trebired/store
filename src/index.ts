@@ -56,6 +56,7 @@ export {
 } from "./runtime/memo.js";
 export {
   createStoreApplicationRuntime,
+  isStoreDatabaseConfigured,
   logStoreBootResult,
   normalizePostgresIndexMap,
   summarizeStoreBootResult,
@@ -91,6 +92,22 @@ export {
   validatePlaceholderOrder,
   validateSqlIdentifier,
 } from "./storage/postgres/validation.js";
+export { SqlPolicyError } from "./runtime/database/policy.js";
+export type {
+  SqlAttachTarget,
+  SqlDriverClient,
+  SqlDriverConnection,
+  SqlMigration,
+  SqlMigrationStep,
+  SqlParams,
+  SqlQueryOptions,
+  SqlQueryResult,
+  SqlRow,
+  SqlServer,
+  SqlSession,
+  SqlTypeOptions,
+  StoreSql,
+} from "./runtime/database/types.js";
 export {
   detectQueryCaller,
   redactDatabaseUrl,
@@ -280,6 +297,8 @@ export type {
   RuntimeSqliteQueryOptions,
   RuntimeSqliteQueryResult,
   StoreRuntimeSqlite,
+  StoreSqliteClient,
+  StoreSqliteStatement,
   StoreRuntimeSqliteOptions,
 } from "./runtime/sqlite/types.js";
 

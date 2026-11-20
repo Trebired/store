@@ -26,6 +26,8 @@
   "include": [
     "src/**/*.ts",
     "examples/**/*.ts",
-    "tb.code-discipline.ts"
+    "tb.code-discipline.ts",
+    ".trebired/**/*.ts",
+    "scripts/**/*.ts"
   ]
 }

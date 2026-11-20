@@ -47,6 +47,7 @@ function normalizeRuntimeEntity(
   validateEntityDefinition(name, definition);
   return {
     aliases: definition.aliases,
+    cacheDependsOn: definition.cacheDependsOn,
     context: definition.context || definition.required,
     metadata: mergeMetadata(definition, definition.metadata),
     modes: normalizeRuntimeModes(name, definition.modes),

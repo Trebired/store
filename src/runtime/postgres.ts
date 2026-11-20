@@ -17,6 +17,7 @@ import {
   detectQueryCaller,
   validateRuntimePostgresQuery,
 } from "./postgres-safety.js";
+import { createStoreSql, type StoreSql } from "./database/index.js";
 import {
   createRuntimeMetricEvent,
   hashText,
@@ -36,6 +37,7 @@ function createRuntimePostgres(
   client: PostgresStoreClient;
   postgres: StoreRuntimePostgres;
   schema: string;
+  sql: StoreSql;
 } {
   const config = options || {};
   const schema = validatePostgresSchema(config.schema);
@@ -55,6 +57,7 @@ function createRuntimePostgres(
     client: createStorageClient(client, config, logger),
     postgres,
     schema,
+    sql: createStoreSql({ config, logger, pool: client, schema, types: {} }),
   };
 }
 

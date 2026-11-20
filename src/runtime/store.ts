@@ -72,7 +72,7 @@ function createStoreRuntime(options: StoreRuntimeCreateOptions): StoreRuntimeFac
     inspectCache: () => store.inspectCache(),
     memo,
     onBoot,
-    postgres: postgresRuntime.postgres,
+    sql: postgresRuntime.sql,
     records: (name, views) => createRecordViews({
         entity,
       }, name, views),

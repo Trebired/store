@@ -12,6 +12,7 @@ import {
 import { createApplicationMemoOptions } from "./application/memo.js";
 import {
   createApplicationPostgresOptions,
+  isStoreDatabaseConfigured,
   normalizePostgresIndexMap,
 } from "./application/postgres.js";
 import { createLazyStoreRecords } from "./application/records.js";
@@ -81,6 +82,7 @@ async function readApplicationEntityRecord(
 
 export {
   createStoreApplicationRuntime,
+  isStoreDatabaseConfigured,
   logStoreBootResult,
   normalizePostgresIndexMap,
   summarizeStoreBootResult,

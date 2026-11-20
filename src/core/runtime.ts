@@ -1,5 +1,6 @@
 import { StoreCache } from "#oz5habwl5021";
-import { resolveEntityDefinition } from "#8pewakkhamie";
+import { resolveEntityDefinition, resolveEntityName } from "#8pewakkhamie";
+import { buildCacheDependents, cacheInvalidationTargets } from "#4y92vjzabg7x";
 import type {
   CreateStoreOptions,
   EntityDefinition,
@@ -28,9 +29,11 @@ class StoreRuntime {
   readonly cache: StoreCache;
   readonly logger: NormalizedStoreLogger | null;
   private readonly resolveStorage: (definition: EntityDefinition) => StorageAdapter | null;
+  private readonly cacheDependents: Map<string, string[]>;
 
   constructor(readonly options: CreateStoreOptions) {
     this.cache = new StoreCache(options.cache);
+    this.cacheDependents = buildCacheDependents(options.entities);
     this.logger = resolveLogger(options.logger, options.loggerAdapter);
     this.resolveStorage = createStorageResolver(options);
     this.logger?.info(buildStoreLogGroup("create"), "store created", {
@@ -124,7 +127,10 @@ class StoreRuntime {
   }
 
   invalidate(entity: string): void {
-    this.cache.invalidateEntity(entity);
+    const name = resolveEntityName(this.options.entities, entity) || entity;
+    for (const target of cacheInvalidationTargets(name, this.cacheDependents)) {
+      this.cache.invalidateEntity(target);
+    }
   }
 
   loadStorageRead<T>(

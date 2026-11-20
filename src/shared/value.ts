@@ -26,6 +26,7 @@ function stableStringify(value: unknown): string {
 
   if (isPlainObject(value)) {
     return `{${Object.entries(value)
+    .filter(([, item]) => item !== undefined)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([key, item]) => `${JSON.stringify(key)}:${stableStringify(item)}`)
     .join(",")}}`;
