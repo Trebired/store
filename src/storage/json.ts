@@ -5,6 +5,7 @@ import type {
   StoreRecord,
   StoreWhere,
 } from "#y31thwq3bdf0";
+import { hasContextValue } from "./../core/validation.js";
 
 type JsonFilterPusher = (
   parts: string[],
@@ -22,7 +23,7 @@ function applyStorageContext(
     ...record,
   };
   for (const key of entity.definition.context || []) {
-    out[key] = context[key];
+    if (hasContextValue(context[key])) out[key] = context[key];
   }
 
   return out;

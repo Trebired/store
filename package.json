@@ -8,7 +8,7 @@
     }
   },
   "name": "@trebired/store",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "description": "Reusable generic entity store for Bun with typed entity registries, SQLite, scoped JSONB storage, modes, request loaders, cache invalidation, and sub-entity reads.",
   "type": "module",
   "private": false,

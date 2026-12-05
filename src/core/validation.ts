@@ -94,13 +94,17 @@ function validateOptionalWhere(entity: string, where: StoreWhere | undefined): S
   return where === undefined ? null : validateWhere(entity, where);
 }
 
+function hasContextValue(value: unknown) {
+  return value !== undefined && value !== null && value !== "";
+}
+
 function applyRequiredContext(record: StoreRecord, definition: EntityDefinition, context: StoreContext): StoreRecord {
   const out = {
     ...record,
   };
 
   for (const key of definition.context || []) {
-    out[key] = context[key];
+    if (hasContextValue(context[key])) out[key] = context[key];
   }
 
   return out;
@@ -108,6 +112,7 @@ function applyRequiredContext(record: StoreRecord, definition: EntityDefinition,
 
 export {
   applyRequiredContext,
+  hasContextValue,
   normalizeContext,
   validateContext,
   validateId,

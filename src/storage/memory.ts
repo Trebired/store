@@ -8,6 +8,7 @@ import type {
   StoreWriteOptions,
 } from "#y31thwq3bdf0";
 import { isPlainObject } from "#yfg488ybfy5n";
+import { hasContextValue } from "./../core/validation.js";
 
 function createMemoryStorageAdapter(seed: Record<string, StoreRecord[]> = {}): StorageAdapter {
   const records = new Map<string, Map<string, StoreRecord>>();
@@ -41,7 +42,7 @@ function createMemoryStorageAdapter(seed: Record<string, StoreRecord[]> = {}): S
     async put(entity, context, record, _options?: StoreWriteOptions) {
       const next = clone(record);
       for (const key of entity.definition.context || []) {
-        next[key] = context[key];
+        if (hasContextValue(context[key])) next[key] = context[key];
       }
       table(records, entity.name).set(next.id, next);
       return clone(next);

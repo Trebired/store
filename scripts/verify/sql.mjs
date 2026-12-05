@@ -108,8 +108,21 @@ async function verifySqliteClient() {
   fs.rmSync(dir, { force: true, recursive: true });
 }
 
+async function verifyStorageContext() {
+  const { applyStorageContext } = await import(path.join(rootDir, "dist", "storage", "json.js"));
+  const entity = { definition: { context: ["app_id"] } };
+  const record = { app_id: "a1", id: "p1", name: "web" };
+  assert.equal(applyStorageContext(record, entity, {}).app_id, "a1", "a write without the context field keeps the record's own value");
+  assert.equal(applyStorageContext(record, entity, { app_id: "a2" }).app_id, "a2", "a write with the context field sets it");
+  assert.equal(applyStorageContext({ id: "p2" }, entity, { app_id: "a3" }).app_id, "a3", "a new record takes the context field");
+  const { applyRequiredContext } = await import(path.join(rootDir, "dist", "core", "validation.js"));
+  assert.equal(applyRequiredContext(record, entity.definition, {}).app_id, "a1", "the write layer keeps the record's own context value");
+  assert.equal(applyRequiredContext(record, entity.definition, { app_id: "a2" }).app_id, "a2", "the write layer sets a given context value");
+}
+
 async function main() {
   await verifySqliteClient();
+  await verifyStorageContext();
   if (!testUrl) {
     log.warn("verify.sql", "TEST_DATABASE_URL is not set; skipped the SQL verification.");
     return;

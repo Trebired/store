@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.0.1
+
+- A write whose context leaves out a required field keeps the record's own value. A `scope: "all"` write, such as a boot fix rewriting records, used to store the field as missing, which dropped the record out of every scoped read.
+
 ## 4.0.0
 
 - **Breaking:** the store owns every database connection. `runtime.postgres` is gone; `runtime.sql` replaces it with `query`, `many`, `one`, `exec`, `with({ int8, numeric })`, `transaction`, `migrate`, `admin`, `attach`, `server`, `resetDatabase`, `client` and `close`. `sql.listen(channel, onMessage)` runs Postgres `LISTEN` on a store connection and reconnects after errors. `sql.migrate({ legacyTable })` takes over an app's earlier tracking table: steps it lists are recorded without running, and the table is dropped. `isStoreDatabaseConfigured()` tells tooling whether a database is configured without reading or claiming it. `runtime.sqlite.client()` opens the configured SQLite file as a synchronous `exec`/`prepare` handle for packages such as `@trebired/tasks`, so an app passes the store a path instead of opening `bun:sqlite` itself. `sql.query` refuses DDL, transaction control, inline literals, comments and multiple statements with `SqlPolicyError`, and throws instead of returning an envelope. DDL runs through `sql.migrate` (versioned in `store_migrations`, under an advisory lock) or `sql.admin`.
